@@ -16,6 +16,8 @@ import dev.vulcanlauncher.R
 import dev.vulcanlauncher.SettingsActivity
 import dev.vulcanlauncher.applyChoice
 import dev.vulcanlauncher.home.FolderIcon
+import dev.vulcanlauncher.home.FolderStyle
+import dev.vulcanlauncher.home.folderStyle
 import dev.vulcanlauncher.home.PREVIEWS
 import dev.vulcanlauncher.home.resolveFolderIconDp
 import dev.vulcanlauncher.home.resolveFolderIconTint
@@ -100,6 +102,7 @@ private fun SettingsActivity.folderIconPreviewDrawable(
     wDp: Float,
     hDp: Float,
     onWallpaper: Boolean = false,
+    style: FolderStyle = looks.folderStyle(),
 ): Drawable {
     val resolvedBg = if (bg == "icon" || bg == "border") "$bg:" + looks.str("shape") else bg
     val icon =
@@ -110,6 +113,7 @@ private fun SettingsActivity.folderIconPreviewDrawable(
             folderTintColor(iconColorKey, colorKey, alphaPct),
             clip,
             firstBig,
+            style,
         )
     return canvasDrawable(wDp, hDp) { canvas, w, h ->
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -396,7 +400,13 @@ fun SettingsActivity.folderIconRow(): View {
     val clipChoice = choiceOf("folderClip")!!
     val bigChoice = choiceOf("folderFirstBig")!!
     val iconColorChoice = choiceOf("folderIconColor")!!
+    val modeChoice = choiceOf("folderColorMode")!!
+    val bgColorChoice = choiceOf("folderBgColor")!!
+    val overlayChoice = choiceOf("folderOverlay")!!
+    val blurChoice = choiceOf("folderBlur")!!
+    val amountChoice = choiceOf("folderBlurAmount")!!
 
+    val curStyle = looks.folderStyle()
     val curPrev = looks[prevChoice]
     val curBg = looks[bgChoice]
     val curClip = looks.on("folderClip")
@@ -444,7 +454,10 @@ fun SettingsActivity.folderIconRow(): View {
         var clip = curClip
         var firstBig = curBig
         var iconColor = curIconColor
+        var style = curStyle
         var tab = 0
+        var drawnCustom = curStyle.mode == "custom"
+        var drawnBlur = curStyle.blur != "off"
 
         val previewImg = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
         val previewBox =
@@ -463,7 +476,18 @@ fun SettingsActivity.folderIconRow(): View {
 
         fun updatePreview() {
             previewImg.setImageDrawable(
-                folderIconPreviewDrawable(preview, bg, clip, firstBig, iconColor, curColor, curAlpha, 64f, 64f),
+                folderIconPreviewDrawable(
+                    preview,
+                    bg,
+                    clip,
+                    firstBig,
+                    iconColor,
+                    curColor,
+                    curAlpha,
+                    64f,
+                    64f,
+                    style = style,
+                ),
             )
         }
         updatePreview()
@@ -533,7 +557,18 @@ fun SettingsActivity.folderIconRow(): View {
             val cards = PREVIEWS.map { id ->
                 VisualCardItem(
                     choiceLabel(prevChoice, id),
-                    folderIconPreviewDrawable(id, bg, clip, false, iconColor, curColor, curAlpha, 38f, 38f),
+                    folderIconPreviewDrawable(
+                        id,
+                        bg,
+                        clip,
+                        false,
+                        iconColor,
+                        curColor,
+                        curAlpha,
+                        38f,
+                        38f,
+                        style = style,
+                    ),
                 )
             }
             val layoutTab =
@@ -566,26 +601,75 @@ fun SettingsActivity.folderIconRow(): View {
                     )
                 }
 
+            fun restyle(next: FolderStyle) {
+                style = next
+                updatePreview()
+                rebuild()
+            }
+            val custom = style.mode == "custom"
+            val blurred = style.blur != "off"
+            val colorRows =
+                listOf(
+                    colorLinkRow(bgColorChoice, style.bg) { restyle(style.copy(bg = it)) },
+                    colorLinkRow(overlayChoice, style.overlay) { restyle(style.copy(overlay = it)) },
+                )
+            val amountRow =
+                sheetSlider(
+                    getString(amountChoice.title),
+                    "${style.amount}%",
+                    amountChoice.values.lastIndex,
+                    amountChoice.values.indexOf(style.amount.toString()).coerceAtLeast(0),
+                ) { i, valView ->
+                    style = style.copy(amount = amountChoice.values[i].toInt())
+                    valView.text = "${style.amount}%"
+                    updatePreview()
+                }
+            val fxRows =
+                listOf(
+                    segmentedRow(
+                        getString(modeChoice.title),
+                        modeChoice.values.indices.map { choiceName(modeChoice, it) },
+                        modeChoice.values.indexOf(style.mode).coerceAtLeast(0),
+                    ) { idx ->
+                        restyle(style.copy(mode = modeChoice.values[idx]))
+                    },
+                    sheetFold(colorRows, custom, drawnCustom),
+                    segmentedRow(
+                        getString(blurChoice.title),
+                        blurChoice.values.indices.map { choiceName(blurChoice, it) },
+                        blurChoice.values.indexOf(style.blur).coerceAtLeast(0),
+                    ) { idx ->
+                        restyle(style.copy(blur = blurChoice.values[idx]))
+                    },
+                    sheetFold(listOf(amountRow), blurred, drawnBlur),
+                )
+            val plateRow =
+                colorLinkRow(
+                    iconColorChoice,
+                    iconColor,
+                    enabled = bg != "none",
+                    disabledSummary = getString(R.string.folder_clip_none_unused),
+                ) { picked ->
+                    iconColor = picked
+                    updatePreview()
+                    rebuild()
+                }
+            val plateFold =
+                SheetFold(this).apply {
+                    addView(
+                        sheetPanel(listOf(plateRow)),
+                        LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (10 * dp).roundToInt() },
+                    )
+                    show(!custom, !drawnCustom)
+                }
+            drawnCustom = custom
+            drawnBlur = blurred
+
             val colorsTab =
                 LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    addView(
-                        sheetPanel(
-                            listOf(
-                                colorLinkRow(
-                                    iconColorChoice,
-                                    iconColor,
-                                    enabled = bg != "none",
-                                    disabledSummary = getString(R.string.folder_clip_none_unused),
-                                ) { picked ->
-                                    iconColor = picked
-                                    updatePreview()
-                                    rebuild()
-                                },
-                            ),
-                        ),
-                        LinearLayout.LayoutParams(-1, -2),
-                    )
+                    addView(plateFold, LinearLayout.LayoutParams(-1, -2))
+                    addView(sheetPanel(fxRows), LinearLayout.LayoutParams(-1, -2))
                 }
 
             bodyHolder.removeAllViews()
@@ -606,6 +690,11 @@ fun SettingsActivity.folderIconRow(): View {
             applyChoice(clipChoice, if (clip) "on" else "off")
             applyChoice(bigChoice, if (firstBig) "on" else "off")
             applyChoice(iconColorChoice, iconColor)
+            applyChoice(modeChoice, style.mode)
+            applyChoice(bgColorChoice, style.bg)
+            applyChoice(overlayChoice, style.overlay)
+            applyChoice(blurChoice, style.blur)
+            applyChoice(amountChoice, style.amount.toString())
             changed()
         }
     }

@@ -25,6 +25,7 @@ import dev.vulcanlauncher.drawer.drawerGridRows
 import dev.vulcanlauncher.drawer.underlineTab
 import dev.vulcanlauncher.home.FolderIcon
 import dev.vulcanlauncher.home.MAX_FOLDER_PREVIEW
+import dev.vulcanlauncher.home.folderStyle
 import dev.vulcanlauncher.home.resolveFolderIconTint
 import dev.vulcanlauncher.icons.BadgeStyle
 import dev.vulcanlauncher.icons.IconStyle
@@ -238,6 +239,7 @@ private fun VulcanActivity.drawerFolderIcon(g: Group): Drawable {
         tint,
         looks.on("folderClip"),
         looks.on("folderFirstBig"),
+        looks.folderStyle(),
     )
 }
 

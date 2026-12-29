@@ -3,6 +3,7 @@ package dev.vulcanlauncher.home
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Outline
@@ -10,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Point
+import android.graphics.PorterDuff
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
@@ -33,6 +35,8 @@ import dev.vulcanlauncher.drawer.drawerPageIndicatorStyle
 import dev.vulcanlauncher.icons.IconStyle
 import dev.vulcanlauncher.icons.IconView
 import dev.vulcanlauncher.icons.Symbol
+import dev.vulcanlauncher.icons.blurBitmap
+import dev.vulcanlauncher.icons.rendered
 import dev.vulcanlauncher.icons.shapePath
 import dev.vulcanlauncher.model.Item
 import dev.vulcanlauncher.model.badgeMode
@@ -131,6 +135,7 @@ class FolderIcon(
     private val color: Int,
     private val clip: Boolean,
     private val firstBig: Boolean,
+    private val fx: FolderStyle = FolderStyle(),
 ) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val b = RectF()
@@ -140,6 +145,7 @@ class FolderIcon(
     private val shapeBounds = Rect()
     private var shapeReady = false
     private val border = bg.startsWith("border:")
+    private var cache: Bitmap? = null
 
     override fun onBoundsChange(bounds: Rect) {
         super.onBoundsChange(bounds)
@@ -149,18 +155,23 @@ class FolderIcon(
     private fun updateShape(bounds: Rect) {
         shapeBounds.set(bounds)
         shapeReady = true
+        cache = null
         b.set(bounds)
-        val w = b.width()
+        val w = minOf(b.width(), b.height())
+        val even = bounds.width() == bounds.height()
         shape.rewind()
         when (bg) {
             "circle",
-            "disc" -> shape.addCircle(b.centerX(), b.centerY(), w / 2, Path.Direction.CW)
+            "disc" ->
+                if (even) shape.addCircle(b.centerX(), b.centerY(), w / 2, Path.Direction.CW)
+                else shape.addRoundRect(b, w / 2, w / 2, Path.Direction.CW)
             "square" -> shape.addRoundRect(b, w / 5, w / 5, Path.Direction.CW)
             "platform" ->
                 shape.addOval(oval.apply { set(b.left, b.bottom - w * 0.3f, b.right, b.bottom) }, Path.Direction.CW)
             "none" -> {}
             else ->
-                shape.set(
+                if (!even) shape.addRoundRect(b, w / 5, w / 5, Path.Direction.CW)
+                else shape.set(
                     shapePath(
                         bg.substringAfter(':'),
                         if (border) Rect(bounds).apply { (bounds.width() / 48).let { inset(it, it) } } else bounds,
@@ -178,18 +189,51 @@ class FolderIcon(
         private val textPx: Float,
     ) : View(context) {
         val square = Rect()
+        private val fills = face is FolderIcon || face is ShapeClipped && face.crop
         private val density = resources.displayMetrics.density
         private val paint =
             android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
 
-        override fun onDraw(canvas: Canvas) {
+        fun hits(x: Float, y: Float): Boolean {
+            if (!updateSquare()) return false
+            if (square.contains(x.toInt(), y.toInt())) return true
+            if (!showLabel || label.isEmpty()) return false
+            paint.textSize = textPx
+            val half = minOf(paint.measureText(label.toString()), width - 8 * density) / 2
+            return x >= width / 2f - half &&
+                x <= width / 2f + half &&
+                y >= square.bottom &&
+                y <= square.bottom + textPx * 1.5f
+        }
+
+        private fun updateSquare(): Boolean {
             val pad = 4 * density
             val labelH = if (showLabel) textPx * 1.5f else 0f
-            val side = minOf(width - 2 * pad, height - labelH - pad)
-            if (side <= 0f) return
-            val left = ((width - side) / 2).toInt()
+            var w = width - 2 * pad
+            var h = height - labelH - pad
+            val cells = layoutParams as? CellLayout.CellParams
+            if (cells == null || cells.w == cells.h || !fills) {
+                w = minOf(w, h)
+                h = w
+            }
+            if (w <= 0f || h <= 0f) {
+                square.setEmpty()
+                return false
+            }
+            val left = ((width - w) / 2).toInt()
             val top = pad.toInt()
-            square.set(left, top, left + side.toInt(), top + side.toInt())
+            square.set(left, top, left + w.toInt(), top + h.toInt())
+            return true
+        }
+
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN && !hits(event.x, event.y)) return false
+            return super.dispatchTouchEvent(event)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (!updateSquare()) return
+            val pad = 4 * density
             face.setBounds(square.left, square.top, square.right, square.bottom)
             face.draw(canvas)
             if (showLabel) {
@@ -208,33 +252,73 @@ class FolderIcon(
     }
 
     override fun draw(canvas: Canvas) {
+        if (bounds.isEmpty) return
         if (!shapeReady || shapeBounds != bounds) updateShape(bounds)
-        val w = b.width()
+        if (!fx.active) {
+            drawPlate(canvas)
+            drawContents(canvas)
+            return
+        }
+        val image = cache ?: composed().also { cache = it }
+        canvas.drawBitmap(image, bounds.left.toFloat(), bounds.top.toFloat(), null)
+    }
+
+    private fun composed(): Bitmap {
+        val radius = fx.blurRadius(minOf(bounds.width(), bounds.height()))
+        var plate = layer(::drawPlate)
+        var contents = layer(::drawContents)
+        if (fx.blur == "background") plate = blurBitmap(plate, radius)
+        if (fx.blur == "tint") contents = blurBitmap(contents, radius)
+        val result = Bitmap.createBitmap(bounds.width(), bounds.height(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(result)
+        canvas.drawBitmap(plate, 0f, 0f, null)
+        canvas.drawBitmap(contents, 0f, 0f, null)
+        fx.overlayColor?.let { canvas.drawColor(it, PorterDuff.Mode.SRC_ATOP) }
+        return result
+    }
+
+    private fun layer(content: (Canvas) -> Unit): Bitmap {
+        val source =
+            rendered(bounds.width(), bounds.height()) {
+                it.translate(-bounds.left.toFloat(), -bounds.top.toFloat())
+                content(it)
+            }
+        return source.copy(Bitmap.Config.ARGB_8888, false).also { source.recycle() }
+    }
+
+    private fun drawPlate(canvas: Canvas) {
+        val w = minOf(b.width(), b.height())
         paint.style = Paint.Style.FILL
-        paint.color = color
+        val fill = fx.bgColor ?: color
+        paint.color = fill
         if (bg != "none" && !border) canvas.drawPath(shape, paint)
         if (border) {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = w / 24
-            paint.color = color or 0xFF000000.toInt()
+            paint.color = fill or 0xFF000000.toInt()
             canvas.drawPath(shape, paint)
         } else if (bg == "disc") {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = w / 24
-            paint.color = color or 0xFF000000.toInt()
-            canvas.drawCircle(b.centerX(), b.centerY(), w / 2 - w / 48, paint)
+            paint.color = fill or 0xFF000000.toInt()
+            val inner = RectF(b).apply { inset(w / 48, w / 48) }
+            canvas.drawRoundRect(inner, inner.height() / 2, inner.height() / 2, paint)
         } else if (bg != "none" && bg != "platform") {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = maxOf(1f, w / 48f)
             paint.color = 0x4DFFFFFF
             canvas.drawPath(shape, paint)
         }
+    }
+
+    private fun drawContents(canvas: Canvas) {
+        val w = minOf(b.width(), b.height())
         canvas.save()
         if (clip && bg != "none" && bg != "platform") canvas.clipPath(shape)
         for (i in slots.indices.reversed()) {
             val s = slots[i]
             val half = s.size * w / 2
-            val cx = b.left + s.cx * w
+            val cx = b.left + s.cx * b.width()
             val cy = b.top + s.cy * b.height()
             canvas.save()
             if (s.rotation != 0f) canvas.rotate(s.rotation, cx, cy)
@@ -469,7 +553,9 @@ class FolderFx(private val a: MainActivity) {
 fun MainActivity.mergeTarget(cell: CellLayout, px: Float, py: Float, payload: Any?): Item? {
     if (!drag.dragMoved || drag.asChild(payload) == null) return null
     val (fx, fy) = cell.cellAt(px, py)
-    val target = cell.viewAt(fx, fy)?.let { viewItems[it] } ?: return null
+    val view = cell.viewAt(fx, fy) ?: return null
+    if (view is FolderIcon.BigFolderView && !view.hits(px - view.left, py - view.top)) return null
+    val target = viewItems[view] ?: return null
     return target.takeIf {
         it != payload &&
             !(payload is FolderChild &&
@@ -763,59 +849,7 @@ fun MainActivity.openFolder(item: Item) {
 }
 
 /** Nova's folder actions: pick its apps, or sort them A to Z. [reopen] shows the folder again after a sort. */
-fun MainActivity.isBigFolder(item: Item) = item.folder && item.w >= 2 * sub && item.h >= 2 * sub
-
-fun MainActivity.freeSpotFor(live: Item, size: Int): Pair<Int, Int>? {
-    if (isDock(live.page)) return null
-    val cols = looks.cols * sub
-    val rows = looks.rows * sub
-    if (size > cols || size > rows) return null
-    val others = items.filter { it !== live && it.page == live.page }
-    return (0..cols - size)
-        .flatMap { cx -> (0..rows - size).map { cy -> cx to cy } }
-        .filter { (cx, cy) ->
-            others.none { o -> o.x < cx + size && cx < o.x + o.w && o.y < cy + size && cy < o.y + o.h }
-        }
-        .minByOrNull { (cx, cy) -> (cx - live.x) * (cx - live.x) + (cy - live.y) * (cy - live.y) }
-}
-
-fun MainActivity.animateFolderResize(page: Int, x: Int, y: Int, expanding: Boolean) {
-    val v =
-        views.entries.firstOrNull { (it, _) -> it.folder && it.page == page && it.x == x && it.y == y }?.value
-            ?: return
-    val parent = v.parent as? android.view.ViewGroup
-    val clipWas = parent?.clipChildren ?: true
-    parent?.clipChildren = false
-    if (expanding) {
-        v.pivotX = v.width / 2f
-        v.pivotY = v.height / 2f
-    } else {
-        v.pivotX = 0f
-        v.pivotY = 0f
-    }
-    val from = if (expanding) 0.5f else 2f
-    v.scaleX = from
-    v.scaleY = from
-    v.alpha = if (expanding) 0f else 1f
-    v.animate()
-        .scaleX(1f)
-        .scaleY(1f)
-        .alpha(1f)
-        .setDuration(280)
-        .setInterpolator(
-            if (expanding) android.view.animation.OvershootInterpolator(1.4f)
-            else android.view.animation.DecelerateInterpolator(1.5f),
-        )
-        .withEndAction {
-            parent?.clipChildren = clipWas
-            v.pivotX = v.width / 2f
-            v.pivotY = v.height / 2f
-            v.scaleX = 1f
-            v.scaleY = 1f
-            v.alpha = 1f
-        }
-        .start()
-}
+fun MainActivity.isBigFolder(item: Item) = item.folder && !isDock(item.page) && (item.w > sub || item.h > sub)
 
 internal fun MainActivity.folderFace(previews: List<Drawable>, surfaceFallback: Int = m3.surfaceHigh) =
     FolderIcon(
@@ -825,18 +859,29 @@ internal fun MainActivity.folderFace(previews: List<Drawable>, surfaceFallback: 
         folderTint(surfaceFallback),
         true,
         looks.on("folderFirstBig"),
+        looks.folderStyle(),
     )
 
-class ShapeClipped(private val inner: Drawable, private val bg: String, private val shapeName: String) : Drawable() {
+class ShapeClipped(
+    private val inner: Drawable,
+    private val bg: String,
+    private val shapeName: String,
+    val crop: Boolean = false,
+) : Drawable() {
     private val path = Path()
     private val oval = RectF()
 
     override fun onBoundsChange(bounds: Rect) {
         super.onBoundsChange(bounds)
-        inner.setBounds(bounds.left, bounds.top, bounds.right, bounds.bottom)
+        fitInner(bounds)
         val b = RectF(bounds)
-        val w = b.width()
+        val w = minOf(b.width(), b.height())
         path.rewind()
+        if (crop && bounds.width() != bounds.height()) {
+            val radius = if (bg == "circle" || bg == "disc") w / 2 else w / 5
+            path.addRoundRect(b, radius, radius, Path.Direction.CW)
+            return
+        }
         when (bg) {
             "circle",
             "disc" -> path.addCircle(b.centerX(), b.centerY(), w / 2, Path.Direction.CW)
@@ -854,9 +899,29 @@ class ShapeClipped(private val inner: Drawable, private val bg: String, private 
         canvas.restoreToCount(count)
     }
 
-    override fun getIntrinsicWidth() = inner.intrinsicWidth
+    private fun fitInner(bounds: Rect) {
+        val iw = inner.intrinsicWidth
+        val ih = inner.intrinsicHeight
+        if (!crop || iw <= 0 || ih <= 0) {
+            inner.setBounds(bounds.left, bounds.top, bounds.right, bounds.bottom)
+            return
+        }
+        val scale = maxOf(bounds.width() / iw.toFloat(), bounds.height() / ih.toFloat())
+        val halfW = iw * scale / 2
+        val halfH = ih * scale / 2
+        inner.setBounds(
+            (bounds.exactCenterX() - halfW).toInt(),
+            (bounds.exactCenterY() - halfH).toInt(),
+            (bounds.exactCenterX() + halfW + 0.5f).toInt(),
+            (bounds.exactCenterY() + halfH + 0.5f).toInt(),
+        )
+    }
 
-    override fun getIntrinsicHeight() = inner.intrinsicHeight
+    override fun getIntrinsicWidth() =
+        if (crop) minOf(inner.intrinsicWidth, inner.intrinsicHeight) else inner.intrinsicWidth
+
+    override fun getIntrinsicHeight() =
+        if (crop) minOf(inner.intrinsicWidth, inner.intrinsicHeight) else inner.intrinsicHeight
 
     override fun setAlpha(alpha: Int) {
         inner.alpha = alpha
@@ -887,8 +952,10 @@ fun MainActivity.folderCornerAction(item: Item, px: Float, py: Float, photo: Boo
             .withIndex()
             .filter { it.index < 4 }
             .firstOrNull {
-                val half = it.value.size / 2 * 0.85f
-                lx in (it.value.cx - half)..(it.value.cx + half) && ly in (it.value.cy - half)..(it.value.cy + half)
+                val half = it.value.size / 2 * 0.85f * minOf(sq.width(), sq.height())
+                val halfX = half / sq.width()
+                val halfY = half / sq.height()
+                lx in (it.value.cx - halfX)..(it.value.cx + halfX) && ly in (it.value.cy - halfY)..(it.value.cy + halfY)
             }
             ?.index
     val child = index?.let { shown.getOrNull(it) } ?: return false
@@ -935,29 +1002,6 @@ fun MainActivity.folderActions(f: Item, reopen: Boolean = false) =
                     items
                         .firstOrNull { it.folder && it.page == live.page && it.x == live.x && it.y == live.y }
                         ?.let(::openFolder)
-                }
-            }
-        },
-        Triple(
-            if (isBigFolder(f)) "compress" else "expand",
-            getString(if (isBigFolder(f)) R.string.folder_shrink else R.string.folder_enlarge),
-        ) {
-            val live = items.getOrNull(folderIndex(f)) ?: f
-            val i = folderIndex(live)
-            if (i < 0) return@Triple
-            if (isBigFolder(live)) {
-                editItems(redraw = false) { it[i] = live.copy(w = sub, h = sub) }
-                render()
-                animateFolderResize(live.page, live.x, live.y, expanding = false)
-            } else {
-                val size = 2 * sub
-                val spot = freeSpotFor(live, size)
-                if (spot == null) {
-                    toast(R.string.no_room)
-                } else {
-                    editItems(redraw = false) { it[i] = live.copy(x = spot.first, y = spot.second, w = size, h = size) }
-                    render()
-                    animateFolderResize(live.page, spot.first, spot.second, expanding = true)
                 }
             }
         },

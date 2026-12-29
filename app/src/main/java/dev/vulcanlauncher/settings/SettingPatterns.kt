@@ -706,6 +706,7 @@ fun SettingsActivity.sheetTabs(tabs: List<String>, chosen: Int, onPick: (Int) ->
                     setOnClickListener {
                         if (i != chosen) {
                             tick()
+                            tabSlideFrom = chosen
                             onPick(i)
                         }
                     }
@@ -923,17 +924,89 @@ fun SettingsActivity.sheetPanel(rows: List<View>): View =
                     o.setRoundRect(0, 0, v.width, v.height, 18 * dp)
             }
         rows.forEachIndexed { i, row ->
-            if (i > 0) {
-                addView(
-                    View(context).apply { setBackgroundColor(m3.outlineVariant) },
-                    LinearLayout.LayoutParams(-1, maxOf(1, dp.roundToInt())).apply {
-                        marginStart = (16 * dp).roundToInt()
-                        marginEnd = (16 * dp).roundToInt()
-                    },
-                )
-            }
+            if (i > 0 && row !is SheetFold) addView(sheetDivider(), sheetDividerParams())
             addView(row, LinearLayout.LayoutParams(-1, -2))
         }
+    }
+
+private fun SettingsActivity.sheetDivider() = View(this).apply { setBackgroundColor(m3.outlineVariant) }
+
+private fun SettingsActivity.sheetDividerParams() =
+    LinearLayout.LayoutParams(-1, maxOf(1, dp.roundToInt())).apply {
+        marginStart = (16 * dp).roundToInt()
+        marginEnd = (16 * dp).roundToInt()
+    }
+
+fun View.startAfterLayout(prepare: () -> Unit, animate: () -> Unit) {
+    viewTreeObserver.addOnPreDrawListener(
+        object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                viewTreeObserver.removeOnPreDrawListener(this)
+                prepare()
+                postOnAnimation { postOnAnimation(animate) }
+                return false
+            }
+        },
+    )
+}
+
+class SheetFold(context: android.content.Context) : LinearLayout(context) {
+    init {
+        orientation = VERTICAL
+    }
+
+    fun show(open: Boolean, wasOpen: Boolean) {
+        visibility = if (open) View.VISIBLE else View.GONE
+        if (open == wasOpen || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
+        visibility = View.VISIBLE
+        var full = 0
+        startAfterLayout(
+            prepare = {
+                full = height
+                apply(if (open) 0f else 1f, full)
+            },
+        ) {
+            android.animation.ValueAnimator.ofFloat(if (open) 0f else 1f, if (open) 1f else 0f).apply {
+                duration = SHEET_ANIM_MS
+                interpolator = dev.vulcanlauncher.drawer.EASE
+                addUpdateListener { apply(it.animatedValue as Float, full) }
+                addListener(
+                    object : android.animation.AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: android.animation.Animator) {
+                            if (!open) visibility = View.GONE
+                            resize(android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+                        }
+                    },
+                )
+                start()
+            }
+        }
+    }
+
+    private fun apply(progress: Float, full: Int) {
+        resize((full * progress).toInt())
+        for (i in 0 until childCount) getChildAt(i).apply {
+            alpha = progress
+            translationY = (progress - 1f) * full / 4
+        }
+    }
+
+    private fun resize(to: Int) {
+        layoutParams = layoutParams?.also { it.height = to }
+    }
+}
+
+private const val SHEET_ANIM_MS = 320L
+
+private var tabSlideFrom: Int? = null
+
+fun SettingsActivity.sheetFold(rows: List<View>, open: Boolean, wasOpen: Boolean): SheetFold =
+    SheetFold(this).apply {
+        rows.forEach {
+            addView(sheetDivider(), sheetDividerParams())
+            addView(it, LinearLayout.LayoutParams(-1, -2))
+        }
+        show(open, wasOpen)
     }
 
 /**
@@ -946,13 +1019,66 @@ fun SettingsActivity.sheetTabDeck(pages: List<View>, active: Int): FrameLayout =
         measureAllChildren = true
         pages.forEachIndexed { i, page ->
             val shown = i == active
+            page.animate().cancel()
+            page.translationX = 0f
             page.visibility = if (shown) View.VISIBLE else View.INVISIBLE
             page.importantForAccessibility =
                 if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
                 else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             addView(page, FrameLayout.LayoutParams(-1, -2))
         }
+        val from = tabSlideFrom ?: active
+        tabSlideFrom = null
+        if (from != active && from in pages.indices) slideTabs(pages[from], pages[active], active - from)
     }
+
+fun FrameLayout.switchTab(active: Int) {
+    val from = tabSlideFrom ?: active
+    tabSlideFrom = null
+    for (i in 0 until childCount) getChildAt(i).apply {
+        animate().cancel()
+        translationX = 0f
+        visibility = if (i == active) View.VISIBLE else View.INVISIBLE
+        importantForAccessibility =
+            if (i == active) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    }
+    if (from != active && from in 0 until childCount) slideTabs(getChildAt(from), getChildAt(active), active - from)
+}
+
+private fun FrameLayout.slideTabs(leaving: View, entering: View, step: Int) {
+    if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return
+    val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    val sign = if ((step > 0) != rtl) 1 else -1
+    var shift = 0f
+    leaving.visibility = View.VISIBLE
+    startAfterLayout(
+        prepare = {
+            shift = sign * width.toFloat()
+            entering.translationX = shift
+            leaving.translationX = 0f
+        },
+    ) {
+        entering
+            .animate()
+            .translationX(0f)
+            .setDuration(SHEET_ANIM_MS)
+            .setInterpolator(dev.vulcanlauncher.drawer.EASE)
+            .withLayer()
+            .start()
+        leaving
+            .animate()
+            .translationX(-shift)
+            .setDuration(SHEET_ANIM_MS)
+            .setInterpolator(dev.vulcanlauncher.drawer.EASE)
+            .withLayer()
+            .withEndAction {
+                leaving.visibility = View.INVISIBLE
+                leaving.translationX = 0f
+            }
+            .start()
+    }
+}
 
 /**
  * Styles a gated row inside a settings [panel] as a recessed inset well so it keeps the parent card's outer rim and

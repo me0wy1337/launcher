@@ -196,7 +196,7 @@ class ResizeFrame(
                         3 -> nb = cy.coerceIn(t + minH, cell.rows)
                     }
                     val moved = nl != l || nt != t || nr != r || nb != b
-                    if (moved && (cell.isFree(nl, nt, nr - nl, nb - nt, widget) || a.looks.on("widgetOverlap"))) {
+                    if (moved && (cell.isFree(nl, nt, nr - nl, nb - nt, widget) || !item.folder && a.looks.on("widgetOverlap"))) {
                         l = nl
                         t = nt
                         r = nr

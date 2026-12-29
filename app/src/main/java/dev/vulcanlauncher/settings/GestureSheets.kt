@@ -441,13 +441,7 @@ private fun SettingsActivity.openGestureActionSheet(c: Choice) {
         tabsHolder.addView(
             sheetTabs(tabLabels, activeTab) { idx ->
                 activeTab = idx
-                pages.forEachIndexed { i, page ->
-                    val shown = i == activeTab
-                    page.visibility = if (shown) View.VISIBLE else View.INVISIBLE
-                    page.importantForAccessibility =
-                        if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-                        else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-                }
+                deck.switchTab(idx)
                 rebuildTabs()
             },
             FrameLayout.LayoutParams(-1, -2),

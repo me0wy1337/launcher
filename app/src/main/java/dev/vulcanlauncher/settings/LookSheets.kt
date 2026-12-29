@@ -1124,6 +1124,9 @@ private fun SettingsActivity.showIconShapeSheet() {
         }
     }
 
+    var drawnCustom: Boolean? = null
+    var drawnBlur: Boolean? = null
+
     fun rebuild() {
         previewIcons.clear()
         root.removeAllViews()
@@ -1210,8 +1213,7 @@ private fun SettingsActivity.showIconShapeSheet() {
             listOf(getString(R.string.icon_color_default), getString(R.string.icon_color_custom))
         val colorModeIdx = colorModeChoice.values.indexOf(colorMode).coerceAtLeast(0)
         val colorRows =
-            if (colorMode == "custom")
-                listOf(
+            listOf(
                     colorLinkRow(bgColorChoice, bgColor) { picked ->
                         bgColor = picked
                         applyChoice(bgColorChoice, picked)
@@ -1231,7 +1233,6 @@ private fun SettingsActivity.showIconShapeSheet() {
                         rebuild()
                     },
                 )
-            else emptyList()
         val blurLabels =
             listOf(
                 getString(R.string.off),
@@ -1248,8 +1249,7 @@ private fun SettingsActivity.showIconShapeSheet() {
                     rebuild()
                 },
             )
-            if (blur != "off")
-                add(
+            val amountRow =
                     sheetSlider(
                         title = getString(blurAmountChoice.title),
                         valueText = "$blurAmount%",
@@ -1261,9 +1261,13 @@ private fun SettingsActivity.showIconShapeSheet() {
                         applyChoice(blurAmountChoice, blurAmount)
                         changed(blurAmountChoice.reload)
                         repaintPreview()
-                    },
-                )
+                    }
+            add(sheetFold(listOf(amountRow), blur != "off", drawnBlur ?: (blur != "off")))
         }
+        val isCustom = colorMode == "custom"
+        val colorFold = sheetFold(colorRows, isCustom, drawnCustom ?: isCustom)
+        drawnCustom = isCustom
+        drawnBlur = blur != "off"
         val legacyPage =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -1314,7 +1318,7 @@ private fun SettingsActivity.showIconShapeSheet() {
                                 changed(colorModeChoice.reload)
                                 rebuild()
                             },
-                        ) + colorRows + blurRows,
+                        ) + colorFold + blurRows,
                     ),
                 )
             }

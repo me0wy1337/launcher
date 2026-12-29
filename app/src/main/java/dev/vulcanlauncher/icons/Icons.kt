@@ -1652,13 +1652,24 @@ class Icons(private val context: Context, private val looks: Looks) {
     }
         .getOrNull()
 
-    private fun image(uri: Uri): Drawable? = runCatching {
+    private val photos = android.util.LruCache<String, Bitmap>(8)
+    private val photoScale = 3
+
+    fun photo(custom: String): Drawable? {
+        val (uri, _) = imageIcon(custom) ?: return null
+        val bitmap =
+            photos.get(uri)
+                ?: (image(Uri.parse(uri), size * photoScale) as? BitmapDrawable)?.bitmap?.also { photos.put(uri, it) }
+        return bitmap?.let { BitmapDrawable(context.resources, it) }
+    }
+
+    private fun image(uri: Uri, target: Int = size): Drawable? = runCatching {
         // A photo picked as an icon can be 12 MP (48 MB decoded): read its size first and decode it subsampled.
         val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(uri)!!.use {
             android.graphics.BitmapFactory.decodeStream(it, null, opts)
         }
-        opts.inSampleSize = sampleSize(minOf(opts.outWidth, opts.outHeight), size)
+        opts.inSampleSize = sampleSize(minOf(opts.outWidth, opts.outHeight), target)
         opts.inJustDecodeBounds = false
         context.contentResolver.openInputStream(uri)!!.use {
             // Null for a file that isn't a readable image: the default icon shows, not an empty one.

@@ -861,11 +861,11 @@ class WidgetFlow(private val a: MainActivity) {
         val cell = v.parent as? CellLayout ?: return
         // The clock and imported widget slots resize directly; a gone widget with no live sibling has nothing to
         // resize.
-        if (!item.isClock && !item.isWidgetSlot && item.widgetIds.none { a.awm.getAppWidgetInfo(it) != null }) return
+        if (!item.folder && !item.isClock && !item.isWidgetSlot && item.widgetIds.none { a.awm.getAppWidgetInfo(it) != null }) return
         // As Nova, every widget resizes both ways and down to a single cell, whatever its resizeMode and minResize
         // say (#74, #115): the grid's half cells are finer than a widget declares, and the user sees what still fits.
-        val minW = if (item.isClock) minOf(2 * a.sub, item.w) else 1
-        val minH = if (item.isClock) minOf(a.sub, item.h) else 1
+        val minW = if (item.folder) a.sub else if (item.isClock) minOf(2 * a.sub, item.w) else 1
+        val minH = if (item.folder) a.sub else if (item.isClock) minOf(a.sub, item.h) else 1
         if (a.touchExploring) resizeByList(cell, item, v, minW, minH) else a.showResize(cell, item, v, minW, minH)
     }
 
@@ -880,7 +880,7 @@ class WidgetFlow(private val a: MainActivity) {
         val unit = if (isDock(item.page)) 1 else a.sub
         val sizes =
             widgetSizes(item.x, item.y, minW, minH, cell.cols, cell.rows)
-                .filter { (w, h) -> a.looks.on("widgetOverlap") || cell.isFree(item.x, item.y, w, h, ignore = v) }
+                .filter { (w, h) -> !item.folder && a.looks.on("widgetOverlap") || cell.isFree(item.x, item.y, w, h, ignore = v) }
                 // Subgrid: whole-cell steps only, or the list runs to a hundred entries.
                 .filter { (w, h) -> (w == item.w || w % unit == 0) && (h == item.h || h % unit == 0) }
         a.sheet()

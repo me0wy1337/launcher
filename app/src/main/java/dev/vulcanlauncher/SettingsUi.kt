@@ -68,6 +68,7 @@ import dev.vulcanlauncher.model.mergedGroups
 import dev.vulcanlauncher.model.missingApps
 import dev.vulcanlauncher.model.name
 import dev.vulcanlauncher.model.scheduleName
+import dev.vulcanlauncher.settings.startAfterLayout
 import dev.vulcanlauncher.settings.COLORS
 import dev.vulcanlauncher.settings.CONTRIBUTORS_PAGE
 import dev.vulcanlauncher.settings.ICON_PACK_PAGE
@@ -404,6 +405,8 @@ class SettingsActivity : VulcanActivity() {
     }
 }
 
+private const val PAGE_SLIDE_MS = 320L
+
 /** [focus]: a setting's key (from a search); the page opens with that row centred and briefly highlighted. */
 fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean = false, focus: String? = null) {
     // Page to page, the old page stays until the new one covers it.
@@ -573,33 +576,35 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         )
     // Pages slide; Android's "Remove animations" turns this off along with the system's own transitions.
     // From the end side, mirrored in a right-to-left language.
-    val shift = 32 * dp * if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
+    val width = pages.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+    val shift = width.toFloat() * if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
+    old?.translationX = 0f
     when {
         // The first page comes with the screen, in the system's own animation.
         old == null -> {}
         // A setting changed, or the page is refreshed: at once.
         restoring || samePage -> pages.removeView(old)
-        // The parent stays put under it.
-        backward -> {
-            old.animate()
-                .alpha(0f)
-                .translationX(shift)
-                .setDuration(150)
-                .setInterpolator(EASE)
-                .withEndAction { pages.removeView(old) }
-                .start()
-        }
+        !android.animation.ValueAnimator.areAnimatorsEnabled() -> pages.removeView(old)
         else -> {
-            panel.alpha = 0f
-            panel.translationX = shift
-            panel
-                .animate()
-                .alpha(1f)
-                .translationX(0f)
-                .setDuration(150)
-                .setInterpolator(EASE)
-                .withEndAction { pages.removeView(old) }
-                .start()
+            val entering = if (backward) -shift / 4 else shift
+            val leaving = if (backward) shift else -shift / 4
+            panel.startAfterLayout(prepare = { panel.translationX = entering }) {
+                if (this.panel !== panel) return@startAfterLayout
+                panel
+                    .animate()
+                    .translationX(0f)
+                    .setDuration(PAGE_SLIDE_MS)
+                    .setInterpolator(EASE)
+                    .withLayer()
+                    .start()
+                old.animate()
+                    .translationX(leaving)
+                    .setDuration(PAGE_SLIDE_MS)
+                    .setInterpolator(EASE)
+                    .withLayer()
+                    .withEndAction { pages.removeView(old) }
+                    .start()
+            }
         }
     }
 }
@@ -904,7 +909,8 @@ private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout)
     fun link(key: String): View? =
         when (key) {
             // Consolidated Home screen rows (HomeSheets.kt)
-            "shape+reshape+normalize+iconShadow+legacyIcons+iconColorMode+iconBgColor+iconTint+iconOverlay+iconBlur+iconBlurAmount" -> lookIconShapeRow()            "cols+rows+subgrid+pageMargin" -> homeGridPaddingRow()
+            "shape+reshape+normalize+iconShadow+legacyIcons+iconColorMode+iconBgColor+iconTint+iconOverlay+iconBlur+iconBlurAmount" -> lookIconShapeRow()
+            "cols+rows+subgrid+pageMargin" -> homeGridPaddingRow()
             "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow" -> homeIconsLabelsRow()
             "searchBar+searchStyle+searchIcons+searchColor" -> homeSearchBarRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
@@ -937,7 +943,7 @@ private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout)
             "frequent" -> drawerFrequentRow()
             "fastScroll" -> drawerFastScrollRow()
             // Consolidated Folders rows (FolderSheets.kt)
-            "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor" -> folderIconRow()
+            "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor+folderColorMode+folderBgColor+folderOverlay+folderBlur+folderBlurAmount" -> folderIconRow()
             "folderWindow+folderScroll+folderColor+folderAlpha+folderRadius" -> folderWindowRow()
             "folderCols+folderRows" -> folderGridRow()
             "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor" -> folderLabelsRow()

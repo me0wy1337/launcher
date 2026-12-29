@@ -60,6 +60,7 @@ import dev.vulcanlauncher.home.fitItems
 import dev.vulcanlauncher.home.folderCornerAction
 import dev.vulcanlauncher.home.folderIcon
 import dev.vulcanlauncher.home.granted
+import dev.vulcanlauncher.home.ShapeClipped
 import dev.vulcanlauncher.home.isBigFolder
 import dev.vulcanlauncher.home.markWelcome
 import dev.vulcanlauncher.home.nowCards
@@ -2018,7 +2019,7 @@ class MainActivity : VulcanActivity() {
             item.folder ->
                 item.label to
                     ((if (item.icon == "first") item.children.firstOrNull()?.let { resolve(it)?.second }
-                    else icons.custom(item.icon)) ?: folderIcon(item.children))
+                    else folderPicture(item.icon) ?: icons.custom(item.icon)) ?: folderIcon(item.children))
             // The settings shortcut wears the app icon, so it takes the app's short name; "Launcher settings" didn't
             // fit.
             item.isAction ->
@@ -2058,6 +2059,9 @@ class MainActivity : VulcanActivity() {
                     item.label.ifEmpty { repo.label(a) } to repo.icon(a, item.icon)
                 } ?: unavailable(item, orUnavailable)
         }
+
+    private fun folderPicture(custom: String): Drawable? =
+        icons.photo(custom)?.let { ShapeClipped(it, looks.str("folderBg"), looks.str("shape"), crop = true) }
 
     private fun unavailable(item: Item, wanted: Boolean) =
         if (!wanted) null

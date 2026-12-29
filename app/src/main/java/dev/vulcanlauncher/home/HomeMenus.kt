@@ -32,6 +32,7 @@ import dev.vulcanlauncher.menuX
 import dev.vulcanlauncher.model.App
 import dev.vulcanlauncher.model.Group
 import dev.vulcanlauncher.model.Item
+import dev.vulcanlauncher.model.isDock
 import dev.vulcanlauncher.model.Outcome
 import dev.vulcanlauncher.model.labelOrder
 import dev.vulcanlauncher.model.name
@@ -162,7 +163,7 @@ class HomeMenus(private val a: MainActivity) {
                 if (!locked && !item.isBlock) tile("edit", a.getString(R.string.edit)) { a.editItem(item) }
                 if (!locked && item.folder)
                     a.folderActions(item).forEach { (sym, title, click) -> tile(sym, title, click) }
-                if (!locked && item.isBlock)
+                if (!locked && (item.isBlock || item.folder && !isDock(item.page)))
                     tile("resize", a.getString(R.string.resize)) { a.widgetFlow.resizeWidget(item) }
                 // A widget's own settings change what it shows, not where it is, so a locked layout keeps them.
                 val widget = if (item.isWidget) a.awm.getAppWidgetInfo(a.widgetFlow.shownWidget(item)) else null

@@ -12,6 +12,7 @@ import dev.vulcanlauncher.R
 import dev.vulcanlauncher.SettingsActivity
 import dev.vulcanlauncher.VulcanActivity
 import dev.vulcanlauncher.applyChoice
+import dev.vulcanlauncher.home.folderStyle
 import dev.vulcanlauncher.model.Choice
 import dev.vulcanlauncher.model.allTabName
 import dev.vulcanlauncher.model.choiceOf
@@ -400,7 +401,9 @@ private fun SettingsActivity.partTheme(key: String) =
         "indicatorColor" -> looks.color("labelColor")
         "iconBgColor",
         "iconTint",
-        "iconOverlay" -> m3.raised
+        "iconOverlay",
+        "folderBgColor",
+        "folderOverlay" -> m3.raised
         else -> m3.surface
     }
 
@@ -492,7 +495,9 @@ private fun SettingsActivity.partSample(key: String): Pair<View, (Int) -> Unit> 
         }
     val paint: (Int) -> Unit =
         when (key) {
-            "folderIconColor" -> {
+            "folderIconColor",
+            "folderBgColor",
+            "folderOverlay" -> {
                 val preview =
                     android.widget.ImageView(this).apply {
                         scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
@@ -517,14 +522,23 @@ private fun SettingsActivity.partSample(key: String): Pair<View, (Int) -> Unit> 
                 wall.addView(preview, LinearLayout.LayoutParams((64 * dp).toInt(), (64 * dp).toInt()))
                 wall.addView(name);
                 { c ->
+                    val face = if (key == "folderIconColor") c else partTheme("folderIconColor")
+                    val staged = looks.folderStyle()
+                    val style =
+                        when (key) {
+                            "folderBgColor" -> staged.copy(mode = "custom", bg = hexArgb(c, true))
+                            "folderOverlay" -> staged.copy(mode = "custom", overlay = hexArgb(c, true))
+                            else -> staged
+                        }
                     preview.setImageDrawable(
                         dev.vulcanlauncher.home.FolderIcon(
                             miniIcons,
                             looks.str("folderPreview"),
                             if (bg == "none") "icon:" + looks.str("shape") else bg,
-                            c,
+                            face,
                             looks.on("folderClip"),
                             looks.on("folderFirstBig"),
+                            style,
                         ),
                     )
                 }

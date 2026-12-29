@@ -666,8 +666,6 @@
     <string name="search_list">Search</string>
     <string name="more_options">More options</string>
     <string name="folder_select_apps">Select apps</string>
-    <string name="folder_enlarge">Enlarge</string>
-    <string name="folder_shrink">Shrink</string>
     <string name="folder_sort">Sort A to Z</string>
     <string name="no_apps_match">No apps match “%1$s”</string>
     <string name="tab_all">All apps</string>
@@ -1320,4 +1318,19 @@
     <string name="isolate_tabs_bar_hidden">Off while the tab bar is hidden: swiping is the only way between tabs</string>
     <string name="set_isolateTabs">Isolate tabs</string>
     <string name="set_isolateTabs_info">Switch tabs only by tapping the tab bar, not by swiping sideways</string>
+    <string name="set_iconBgColor">Background</string>
+    <string name="set_iconTint">Icon</string>
+    <string name="shape_summary_colored">colored</string>
+    <string name="set_iconColorMode">Icons color</string>
+    <string name="icon_color_default">Default</string>
+    <string name="icon_color_overlay">Tint</string>
+    <string name="icon_color_full">Full</string>
+    <string name="set_iconOverlay">Tint</string>
+    <string name="icon_color_custom">Custom</string>
+    <string name="set_iconBlur">Blur</string>
+    <string name="icon_blur_background">Background</string>
+    <string name="icon_blur_tint">Tint</string>
+    <string name="set_iconBlurAmount">Intensity</string>
+    <string name="sheet_tab_form">Form</string>
+    <string name="sheet_tab_colors">Colors</string>
 </resources>

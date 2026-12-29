@@ -1124,4 +1124,21 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="review_shortcut_kind">Vulcan не может открыть ярлыки этого типа.</string>
     <string name="icon_size_fits">В сетке %2$d × %3$d значки отображаются в размере %1$d dp. Уменьшите число столбцов или строк либо отключите подписи, чтобы увеличить значки.</string>
     <string name="dock_icon_size_fits">В доке с %2$d столбцами значки отображаются в размере %1$d dp. Уменьшите число столбцов, чтобы увеличить значки.</string>
+    <string name="set_iconBgColor">Фон</string>
+    <string name="set_iconTint">Значок</string>
+    <string name="shape_summary_colored">цветные</string>
+    <string name="set_iconColorMode">Цвет значков</string>
+    <string name="icon_color_default">По умолчанию</string>
+    <string name="icon_color_overlay">Оттенок</string>
+    <string name="icon_color_full">Полный</string>
+    <string name="set_iconOverlay">Оттенок</string>
+    <string name="icon_color_custom">Свой</string>
+    <string name="set_iconBlur">Размытие</string>
+    <string name="icon_blur_background">Фон</string>
+    <string name="icon_blur_tint">Оттенок</string>
+    <string name="set_iconBlurAmount">Интенсивность</string>
+    <string name="sheet_tab_form">Форма</string>
+    <string name="sheet_tab_colors">Цвета</string>
+    <string name="set_folderIconColor">Цвет фона значка</string>
+    <string name="folderIconColor_window">Как у открытой папки</string>
 </resources>

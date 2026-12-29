@@ -78,7 +78,9 @@ val Choice.takesAlpha
             key == "folderIconColor" ||
             key == "iconBgColor" ||
             key == "iconTint" ||
-            key == "iconOverlay"
+            key == "iconOverlay" ||
+            key == "folderBgColor" ||
+            key == "folderOverlay"
 
 /** What value [i] is called on screen; [text] reads a string resource. */
 fun Choice.name(i: Int, text: (Int) -> String): String =
@@ -709,6 +711,39 @@ val LOOKS =
             listOf("window") + COLOR_VALUES,
             listOf(R.string.folderIconColor_window) + COLOR_NAMES,
         ),
+        Choice(
+            FOLDERS,
+            "folderColorMode",
+            R.string.set_iconColorMode,
+            "default",
+            listOf("default", "custom"),
+            listOf(R.string.icon_color_default, R.string.icon_color_custom),
+        ),
+        Choice(
+            FOLDERS,
+            "folderBgColor",
+            R.string.set_iconBgColor,
+            "none",
+            listOf("none") + COLOR_VALUES,
+            listOf(R.string.none) + COLOR_NAMES,
+        ),
+        Choice(
+            FOLDERS,
+            "folderOverlay",
+            R.string.set_iconOverlay,
+            "none",
+            listOf("none") + COLOR_VALUES,
+            listOf(R.string.none) + COLOR_NAMES,
+        ),
+        Choice(
+            FOLDERS,
+            "folderBlur",
+            R.string.set_iconBlur,
+            "off",
+            listOf("off", "background", "tint"),
+            listOf(R.string.off, R.string.icon_blur_background, R.string.icon_blur_tint),
+        ),
+        percent(FOLDERS, "folderBlurAmount", R.string.set_iconBlurAmount, "40"),
         color(FOLDERS, "folderColor", R.string.set_folderColor, "system", themed = true),
         // The open folder's window, as the drawer's Background opacity.
         percent(FOLDERS, "folderAlpha", R.string.set_drawerAlpha, "100"),
@@ -1081,7 +1116,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
             listOf(
                 R.string.sec_folder_appearance to
                     listOf(
-                        "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor",
+                        "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor+folderColorMode+folderBgColor+folderOverlay+folderBlur+folderBlurAmount",
                         "folderWindow+folderScroll+folderColor+folderAlpha+folderRadius",
                         "folderCols+folderRows",
                         "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",

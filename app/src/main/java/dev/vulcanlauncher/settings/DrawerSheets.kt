@@ -435,12 +435,7 @@ fun SettingsActivity.drawerGridIconsRow(): View {
                 ) {
                     tab = it
                     if (it == 1) rebuildLand()
-                    for (i in 0 until deck.childCount) deck.getChildAt(i).apply {
-                        visibility = if (i == it) View.VISIBLE else View.INVISIBLE
-                        importantForAccessibility =
-                            if (i == it) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-                            else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-                    }
+                    deck.switchTab(it)
                     rebuildTabs()
                     preview.invalidate()
                 },
