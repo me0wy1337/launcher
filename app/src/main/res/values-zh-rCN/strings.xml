@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="action_service_description">允许 Vulcan 通过手势锁定屏幕、打开最近任务、快捷设置和电源菜单。不会读取屏幕内容。</string>
     <string name="set_cols">列数</string>
     <string name="set_rows">行数</string>
     <string name="set_pages">页数</string>
@@ -508,7 +507,6 @@
     <string name="no_app_handles">没有支持此操作的应用</string>
     <string name="no_voice_app">未安装语音识别应用。请安装语音转文字应用以使用语音搜索。</string>
     <string name="accessibility_title">开启无障碍服务</string>
-    <string name="accessibility_text">Vulcan 仅在你通过手势或快捷方式锁屏、打开最近任务、通知栏、快捷设置或电源菜单时使用 AccessibilityService API。\n\n此服务不会读取屏幕内容、记录你的操作，也不会收集或分享个人数据，只会执行你请求的操作。此权限为可选项，不授予也不影响启动器的其他功能。你可以随时在 Android 的无障碍设置中将其关闭。\n\n点按“同意并打开设置”以继续，然后启用“Vulcan 操作”。</string>
     <string name="agree_open_settings">同意并打开设置</string>
     <string name="privacy_policy">隐私政策</string>
     <string name="backup_saved">备份已保存</string>

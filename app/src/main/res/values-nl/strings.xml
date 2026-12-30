@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="action_service_description">Laat Vulcan het scherm vergrendelen, recente apps, snelinstellingen en het energiemenu openen via gebaren. De scherminhoud wordt nooit uitgelezen.</string>
     <string name="set_cols">Kolommen</string>
     <string name="set_rows">Rijen</string>
     <string name="set_pages">Pagina\'s</string>
@@ -508,7 +507,6 @@
     <string name="no_app_handles">Geen enkele app regelt dit</string>
     <string name="no_voice_app">Geen spraakapp geïnstalleerd. Installeer een spraak-naar-tekst-app om met uw stem te zoeken.</string>
     <string name="accessibility_title">Schakel de toegankelijkheidsservice in</string>
-    <string name="accessibility_text">Vulcan gebruikt de AccessibilityService API alleen wanneer u een gebaar of snelkoppeling activeert om het scherm te vergrendelen, recente apps, meldingen, snelle instellingen of het aan/uit-menu te openen.\n\nDe service leest geen scherminhoud, neemt uw interacties niet op en verzamelt of deelt geen persoonlijke gegevens. Het voert alleen de actie uit waar u om vraagt. Toegang is optioneel; de rest van het opstartprogramma werkt zonder. Je kunt dit op elk gewenst moment uitschakelen in de Android-toegankelijkheidsinstellingen.\n\nTik op Akkoord en open de instellingen om door te gaan. Schakel vervolgens Vulcan-acties in.</string>
     <string name="agree_open_settings">Akkoord en instellingen openen</string>
     <string name="privacy_policy">Privacybeleid</string>
     <string name="backup_saved">Back-up opgeslagen</string>

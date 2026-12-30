@@ -55,6 +55,7 @@ import dev.vulcanlauncher.model.Reload
 import dev.vulcanlauncher.model.SEARCH_GROUP
 import dev.vulcanlauncher.model.SECTIONS
 import dev.vulcanlauncher.model.TABS_GROUP
+import dev.vulcanlauncher.model.VOLUME
 import dev.vulcanlauncher.model.actionName
 import dev.vulcanlauncher.model.choiceName
 import dev.vulcanlauncher.model.choiceValueName
@@ -92,6 +93,7 @@ import dev.vulcanlauncher.settings.folderLabelsRow
 import dev.vulcanlauncher.settings.folderWindowRow
 import dev.vulcanlauncher.settings.foldersLink
 import dev.vulcanlauncher.settings.foldersPage
+import dev.vulcanlauncher.settings.volumePage
 import dev.vulcanlauncher.settings.gestureActionRow
 import dev.vulcanlauncher.settings.hideAppsMenu
 import dev.vulcanlauncher.settings.homeDefaultPageRow
@@ -153,6 +155,7 @@ private val CATEGORY_INFO =
         GESTURES to ("gesture" to R.string.cat_gestures),
         NOW to ("sun" to R.string.cat_now),
         SEARCH_GROUP to ("search" to R.string.cat_search),
+        VOLUME to ("volume" to R.string.cat_volume),
     )
 
 // Launcher pages under settings home, beside the categories.
@@ -272,7 +275,7 @@ class SettingsActivity : VulcanActivity() {
         }
         // Back from the Android page that grants one: show its new state. (Not on the first resume: it was just built.)
         val searching = panel?.findViewWithTag<EditText>("settingsSearch")?.visibility == View.VISIBLE
-        if ((page == PERMISSIONS || page == BADGES || (page == "" && !searching)) && panel?.isAttachedToWindow == true)
+        if ((page == PERMISSIONS || page == BADGES || page == VOLUME || (page == "" && !searching)) && panel?.isAttachedToWindow == true)
             refresh()
     }
 
@@ -424,6 +427,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         "" -> search = settingsHome(list)
         BADGES -> badgesPage(list)
         NOW -> nowPage(list)
+        VOLUME -> volumePage(list)
         COLORS -> colorsPage(list, restoring)
         ICON_PACK_PAGE -> iconPackPage(list)
         BACKUP -> backupPage(list)
@@ -669,7 +673,7 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
     panel(
         list,
         getString(R.string.settings),
-        listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES).map(::category),
+        listOf(HOME, DRAWER, FOLDERS, LOOK, VOLUME, SEARCH_GROUP, GESTURES, NOW, BADGES).map(::category),
     )
     panel(
         list,
@@ -1477,6 +1481,8 @@ fun VulcanActivity.importNote(backup: ImportedBackup): ImportNote {
  * folders by name, hidden apps, app names); home is rebuilt after (restart).
  */
 fun VulcanActivity.applyImport(backup: ImportedBackup) {
+    // After the restore below has written the looks, so the service asks for the volume keys or lets them go.
+    android.os.Handler(mainLooper).post { ActionService.instance?.syncVolume() }
     val (layout, settings) = backup.layout to backup.settings
     // The home this replaces stays restorable from Settings; like Store.import, nothing is replaced if that can't be
     // saved.

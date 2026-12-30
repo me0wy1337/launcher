@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- English, the default. A translation goes in values-<language>/strings.xml with the same names. -->
 <resources>
-    <string name="action_service_description">Permite que o Vulcan bloqueie a tela, abra aplicativos recentes, configurações rápidas e o menu de energia a partir de um gesto. Ele não lê o conteúdo da tela.</string>
     <string name="set_cols">Colunas</string>
     <string name="set_rows">Linhas</string>
     <string name="set_pages">Páginas</string>
@@ -509,7 +508,6 @@
     <string name="no_app_handles">Nenhum aplicativo lida com isso</string>
     <string name="no_voice_app">Nenhum aplicativo de voz instalado. Instale um aplicativo de conversão de fala em texto para pesquisar por voz.</string>
     <string name="accessibility_title">Ativar o serviço de acessibilidade</string>
-    <string name="accessibility_text">O Vulcan usa a API AccessibilityService apenas quando você aciona um gesto ou atalho para bloquear a tela, abrir aplicativos recentes, notificações, configurações rápidas ou o menu de energia.\n\nO serviço não lê o conteúdo da tela, não registra suas interações nem coleta ou compartilha dados pessoais. Ele apenas executa a ação solicitada. O acesso é opcional; o restante do launcher funciona sem ele. Você pode desativá-lo a qualquer momento nas configurações de Acessibilidade do Android.\n\nToque em Concordar e abrir configurações para continuar e ative as ações do Vulcan.</string>
     <string name="agree_open_settings">Concordar e abrir configurações</string>
     <string name="privacy_policy">Política de privacidade</string>
     <string name="backup_saved">Backup salvo</string>

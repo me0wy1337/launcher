@@ -21,7 +21,7 @@
     <string name="action_quicksettings">Развернуть быстрые настройки</string>
     <string name="action_recents">Недавние приложения</string>
     <string name="action_search">Поиск</string>
-    <string name="action_service_description">Позволяет Vulcan блокировать экран жестом, а также открывать недавние приложения, быстрые настройки и меню питания. Не читает содержимое экрана.</string>
+    <string name="action_service_description">Позволяет Vulcan блокировать экран жестом, открывать недавние приложения, быстрые настройки и меню питания, а также показывать свой ползунок громкости, если вы его включили. Не читает содержимое экрана.</string>
     <string name="action_service_label">Действия Vulcan</string>
     <string name="action_settings">Настройки лаунчера</string>
     <string name="action_togglebar">Переключить строку состояния</string>
@@ -648,7 +648,7 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="action_work">Переключить рабочий профиль</string>
     <string name="action_open_folder">Открыть папку</string>
     <string name="no_work_profile">Нет рабочего профиля</string>
-    <string name="accessibility_text">Vulcan использует API службы специальных возможностей, только когда вы выполняете жест или запускаете ярлык, чтобы заблокировать экран, открыть список недавних приложений, развернуть панель уведомлений, открыть быстрые настройки или меню питания.\n\nСлужба не читает содержимое экрана, не записывает ваши действия, не собирает и не передаёт персональные данные. Она выполняет только запрошенное вами действие. Предоставлять доступ необязательно: остальные функции лаунчера работают и без него. Вы можете отключить службу в любой момент в настройках специальных возможностей Android.\n\nНажмите «Согласиться и открыть настройки», чтобы продолжить, а затем включите службу «Действия Vulcan».</string>
+    <string name="accessibility_text">Vulcan использует API службы специальных возможностей, только когда вы выполняете жест или запускаете ярлык, чтобы заблокировать экран, открыть список недавних приложений, развернуть панель уведомлений, открыть быстрые настройки или меню питания. Если включить ползунок громкости, служба также получает нажатия кнопок громкости и рисует ползунок поверх других приложений.\n\nСлужба не читает содержимое экрана, не записывает ваши действия, не собирает и не передаёт персональные данные. Она выполняет только запрошенное вами действие. Предоставлять доступ необязательно: остальные функции лаунчера работают и без него. Вы можете отключить службу в любой момент в настройках специальных возможностей Android.\n\nНажмите «Согласиться и открыть настройки», чтобы продолжить, а затем включите службу «Действия Vulcan».</string>
     <string name="agree_open_settings">Согласиться и открыть настройки</string>
     <string name="privacy_policy">Политика конфиденциальности</string>
     <string name="sort_manual">Вручную</string>
@@ -1141,4 +1141,19 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="sheet_tab_colors">Цвета</string>
     <string name="set_folderIconColor">Цвет фона значка</string>
     <string name="folderIconColor_window">Как у открытой папки</string>
+    <string name="group_volume">Ползунок громкости</string>
+    <string name="cat_volume">Своя панель громкости: форма, цвета и размытие</string>
+    <string name="set_volumeSlider">Ползунок громкости Vulcan</string>
+    <string name="set_volumeSlider_info">Кнопки громкости открывают эту панель вместо системной</string>
+    <string name="set_volumeShape">Форма</string>
+    <string name="volumeShape_capsule">Капсула</string>
+    <string name="volumeShape_rounded">Скруглённая</string>
+    <string name="volumeShape_square">Квадратная</string>
+    <string name="volumeShape_cut">Срезанные углы</string>
+    <string name="set_volumeSide">Сторона</string>
+    <string name="volumeSide_left">Слева</string>
+    <string name="volumeSide_right">Справа</string>
+    <string name="volume_service_needed">Включите службу специальных возможностей</string>
+    <string name="volume_service_needed_info">Ползунок появляется, только пока включены «Действия Vulcan»</string>
+    <string name="volume_service_text">Чтобы показывать свой ползунок громкости, Vulcan через AccessibilityService получает нажатия кнопок громкости и рисует панель поверх других приложений.\n\nСлужба не читает экран, не записывает другие клавиши и ничего не собирает и не передаёт. Во время звонков и при выключенном экране всё работает как обычно.\n\nНажмите «Принять» и включите «Действия Vulcan».</string>
 </resources>

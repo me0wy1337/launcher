@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="action_service_description">Umożliwia aplikacji Vulcan blokowanie ekranu, otwieranie ostatnich aplikacji, szybkich ustawień oraz menu zasilania za pomocą gestu. Usługa nie odczytuje zawartości ekranu.</string>
     <string name="set_cols">Kolumny</string>
     <string name="set_rows">Wiersze</string>
     <string name="set_pages">Strony</string>
@@ -508,7 +507,6 @@
     <string name="no_app_handles">Brak aplikacji obsługującej to działanie</string>
     <string name="no_voice_app">Nie zainstalowano aplikacji głosowej. Zainstaluj aplikację do zamiany mowy na tekst, aby wyszukiwać głosowo.</string>
     <string name="accessibility_title">Włącz usługę ułatwień dostępu</string>
-    <string name="accessibility_text">Vulcan korzysta z interfejsu AccessibilityService API wyłącznie wtedy, gdy użyjesz gestu lub skrótu do zablokowania ekranu, otwarcia ostatnio używanych aplikacji, powiadomień, szybkich ustawień lub menu zasilania.\n\nUsługa nie odczytuje zawartości ekranu, nie rejestruje Twoich interakcji ani nie gromadzi i nie udostępnia danych osobowych. Wykonuje jedynie wybraną przez Ciebie akcję. Dostęp jest opcjonalny – pozostałe funkcje launchera działają bez niego. Możesz go wyłączyć w dowolnym momencie w ustawieniach ułatwień dostępu Androida.\n\nDotknij „Zgadzam się i otwórz ustawienia”, aby kontynuować, a następnie włącz akcje aplikacji Vulcan.</string>
     <string name="agree_open_settings">Zgadzam się i otwórz ustawienia</string>
     <string name="privacy_policy">Polityka prywatności</string>
     <string name="backup_saved">Kopia zapasowa została zapisana</string>

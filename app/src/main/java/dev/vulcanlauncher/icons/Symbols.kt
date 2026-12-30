@@ -324,6 +324,11 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 dot(14.5f, 7f)
                 dot(17f, 11f)
             }
+            "volume" -> {
+                poly(4f, 9f, 8f, 9f, 13f, 5f, 13f, 19f, 8f, 15f, 4f, 15f, 4f, 9f)
+                arc(10f, 8f, 18f, 16f, -50f, 100f)
+                arc(8f, 5f, 21f, 19f, -50f, 100f)
+            }
             "sun" -> {
                 circle(12f, 12f, 4f)
                 for (k in 0 until 8) {

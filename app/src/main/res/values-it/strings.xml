@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="action_service_description">Permetti a Vulcan di bloccare lo schermo, aprire le app recenti, le impostazioni rapide e il menu di accensione con una gesture. Non legge il contenuto dello schermo.</string>
     <string name="set_cols">Colonne</string>
     <string name="set_rows">Righe</string>
     <string name="set_pages">Pagine</string>
@@ -507,7 +506,6 @@
     <string name="no_app_handles">Nessuna app gestisce questa azione</string>
     <string name="no_voice_app">Nessuna app vocale installata. Installa un’app di riconoscimento vocale per cercare con i comandi vocali.</string>
     <string name="accessibility_title">Attiva il servizio di accessibilità</string>
-    <string name="accessibility_text">Vulcan utilizza l’API AccessibilityService solo quando attivi un gesto o una scorciatoia per bloccare lo schermo, aprire le app recenti, le notifiche, le impostazioni rapide o il menu di accensione.\n\nIl servizio non legge il contenuto dello schermo, non registra le tue interazioni e non raccoglie né condivide dati personali. Esegue soltanto l’azione richiesta. L’accesso è facoltativo; il resto del launcher funziona anche senza. Puoi disattivarlo in qualsiasi momento dalle impostazioni di accessibilità di Android.\n\nTocca Accetta e apri le impostazioni per continuare, poi attiva le azioni di Vulcan.</string>
     <string name="agree_open_settings">Accetta e apri le impostazioni</string>
     <string name="privacy_policy">Informativa sulla privacy</string>
     <string name="backup_saved">Backup salvato</string>

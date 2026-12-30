@@ -79,6 +79,9 @@ val Choice.takesAlpha
             key == "iconBgColor" ||
             key == "iconTint" ||
             key == "iconOverlay" ||
+            key == "volumeBgColor" ||
+            key == "volumeTint" ||
+            key == "volumeOverlay" ||
             key == "folderBgColor" ||
             key == "folderOverlay"
 
@@ -319,6 +322,7 @@ const val BADGES = "Notification badges"
 const val GESTURES = "Gestures & inputs"
 const val NOW = "Now page"
 const val SEARCH_GROUP = "Search"
+const val VOLUME = "Volume slider"
 /**
  * App drawer's own pages: each shows its groups and keeps the settings that shape them (SettingsUi.tabsPage,
  * foldersPage).
@@ -337,6 +341,7 @@ val GROUP_TITLES =
         GESTURES to R.string.group_gestures,
         NOW to R.string.group_now,
         SEARCH_GROUP to R.string.group_search,
+        VOLUME to R.string.group_volume,
         TABS_GROUP to R.string.group_tabs,
         DRAWER_FOLDERS to R.string.group_drawer_folders,
     )
@@ -1046,6 +1051,84 @@ val LOOKS =
             ),
             // Vulcan's own ticks and its long-press buzz; Android's Touch feedback still wins when that is off.
             onOff(GESTURES, "haptics", R.string.set_haptics, true, R.string.set_haptics_info, reload = Reload.LIVE),
+        onOff(VOLUME, "volumeSlider", R.string.set_volumeSlider, false, R.string.set_volumeSlider_info, reload = Reload.LIVE),
+        Choice(
+            VOLUME,
+            "volumeShape",
+            R.string.set_volumeShape,
+            "rounded",
+            listOf("capsule", "rounded", "square", "cut"),
+            listOf(
+                R.string.volumeShape_capsule,
+                R.string.volumeShape_rounded,
+                R.string.volumeShape_square,
+                R.string.volumeShape_cut,
+            ),
+            reload = Reload.LIVE,
+        ),
+        Choice(
+            VOLUME,
+            "volumeSide",
+            R.string.set_volumeSide,
+            "right",
+            listOf("left", "right"),
+            listOf(R.string.volumeSide_left, R.string.volumeSide_right),
+            reload = Reload.LIVE,
+        ),
+        Choice(
+            VOLUME,
+            "volumeColorMode",
+            R.string.set_iconColorMode,
+            "default",
+            listOf("default", "custom"),
+            listOf(R.string.icon_color_default, R.string.icon_color_custom),
+            reload = Reload.LIVE,
+        ),
+        Choice(
+            VOLUME,
+            "volumeBgColor",
+            R.string.set_iconBgColor,
+            "none",
+            listOf("none") + COLOR_VALUES,
+            listOf(R.string.none) + COLOR_NAMES,
+            reload = Reload.LIVE,
+        ),
+        Choice(
+            VOLUME,
+            "volumeTint",
+            R.string.set_iconTint,
+            "none",
+            listOf("none") + COLOR_VALUES,
+            listOf(R.string.none) + COLOR_NAMES,
+            reload = Reload.LIVE,
+        ),
+        Choice(
+            VOLUME,
+            "volumeOverlay",
+            R.string.set_iconOverlay,
+            "none",
+            listOf("none") + COLOR_VALUES,
+            listOf(R.string.none) + COLOR_NAMES,
+            reload = Reload.LIVE,
+        ),
+        Choice(
+            VOLUME,
+            "volumeBlur",
+            R.string.set_iconBlur,
+            "off",
+            listOf("off", "background", "tint"),
+            listOf(R.string.off, R.string.icon_blur_background, R.string.icon_blur_tint),
+            reload = Reload.LIVE,
+        ),
+        Choice(
+            VOLUME,
+            "volumeBlurAmount",
+            R.string.set_iconBlurAmount,
+            "40",
+            range(0, 100, 10),
+            shown = range(0, 100, 10).map { "$it%" },
+            reload = Reload.LIVE,
+        ),
         )
 
 /** O(1) lookup of [LOOKS] by setting key, avoiding a linear scan on every setting read. */
@@ -1122,6 +1205,14 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",
                     ),
                 R.string.sec_folder_interaction to listOf("folderSwipe"),
+            ),
+        VOLUME to
+            listOf(
+                R.string.group_volume to
+                    listOf(
+                        "volumeSlider",
+                        "volumeShape+volumeSide+volumeColorMode+volumeBgColor+volumeTint+volumeOverlay+volumeBlur+volumeBlurAmount",
+                    ),
             ),
         SEARCH_GROUP to
             listOf(

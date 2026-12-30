@@ -13,6 +13,9 @@ import dev.vulcanlauncher.SettingsActivity
 import dev.vulcanlauncher.VulcanActivity
 import dev.vulcanlauncher.applyChoice
 import dev.vulcanlauncher.home.folderStyle
+import dev.vulcanlauncher.volume.VolumeView
+import dev.vulcanlauncher.volume.volumeAccent
+import dev.vulcanlauncher.volume.volumeStyle
 import dev.vulcanlauncher.model.Choice
 import dev.vulcanlauncher.model.allTabName
 import dev.vulcanlauncher.model.choiceOf
@@ -404,6 +407,9 @@ private fun SettingsActivity.partTheme(key: String) =
         "iconOverlay",
         "folderBgColor",
         "folderOverlay" -> m3.raised
+        "volumeBgColor" -> 0xE6333333.toInt()
+        "volumeTint" -> volumeAccent(this, looks)
+        "volumeOverlay" -> m3.raised
         else -> m3.surface
     }
 
@@ -541,6 +547,23 @@ private fun SettingsActivity.partSample(key: String): Pair<View, (Int) -> Unit> 
                             style,
                         ),
                     )
+                }
+            }
+            "volumeBgColor",
+            "volumeTint",
+            "volumeOverlay" -> {
+                val holder = android.widget.FrameLayout(this)
+                wall.addView(holder, LinearLayout.LayoutParams(-2, -2));
+                { c ->
+                    val staged = looks.volumeStyle().copy(mode = "custom")
+                    val style =
+                        when (key) {
+                            "volumeBgColor" -> staged.copy(bg = hexArgb(c, true))
+                            "volumeTint" -> staged.copy(tint = hexArgb(c, true))
+                            else -> staged.copy(overlay = hexArgb(c, true))
+                        }
+                    holder.removeAllViews()
+                    holder.addView(VolumeView(this, false, style, volumeAccent(this, looks)))
                 }
             }
             "folderColor" -> {

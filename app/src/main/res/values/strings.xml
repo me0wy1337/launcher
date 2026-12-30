@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- English, the default. A translation goes in values-<language>/strings.xml with the same names. -->
 <resources>
-    <string name="action_service_description">Lets Vulcan lock the screen, open recent apps, quick settings and the power menu from a gesture. It reads no screen content.</string>
+    <string name="action_service_description">Lets Vulcan lock the screen, open recent apps, quick settings and the power menu from a gesture, and show its volume slider when you turn it on. It reads no screen content.</string>
     <string name="set_cols">Columns</string>
     <string name="set_rows">Rows</string>
     <string name="set_pages">Pages</string>
@@ -616,7 +616,7 @@
     <string name="no_app_handles">No app handles this</string>
     <string name="no_voice_app">No voice app installed. Install a speech-to-text app to search by voice.</string>
     <string name="accessibility_title">Turn on the accessibility service</string>
-    <string name="accessibility_text">Vulcan uses the AccessibilityService API only when you trigger a gesture or shortcut to lock the screen, open recent apps, notifications, quick settings or the power menu.\n\nThe service does not read screen content, record your interactions, or collect or share personal data. It only performs the action you request. Access is optional; the rest of the launcher works without it. You can turn it off at any time in Android Accessibility settings.\n\nTap Agree and open settings to continue, then enable Vulcan actions.</string>
+    <string name="accessibility_text">Vulcan uses the AccessibilityService API only when you trigger a gesture or shortcut to lock the screen, open recent apps, notifications, quick settings or the power menu. If you turn on the volume slider, it also receives the volume keys and draws the slider over other apps.\n\nThe service does not read screen content, record your interactions, or collect or share personal data. It only performs the action you request. Access is optional; the rest of the launcher works without it. You can turn it off at any time in Android Accessibility settings.\n\nTap Agree and open settings to continue, then enable Vulcan actions.</string>
     <string name="agree_open_settings">Agree and open settings</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="backup_saved">Backup saved</string>
@@ -1333,4 +1333,19 @@
     <string name="set_iconBlurAmount">Intensity</string>
     <string name="sheet_tab_form">Form</string>
     <string name="sheet_tab_colors">Colors</string>
+    <string name="group_volume">Volume slider</string>
+    <string name="cat_volume">Own volume panel: shape, colours and blur</string>
+    <string name="set_volumeSlider">Vulcan volume slider</string>
+    <string name="set_volumeSlider_info">Volume keys show this panel instead of the system one</string>
+    <string name="set_volumeShape">Shape</string>
+    <string name="volumeShape_capsule">Capsule</string>
+    <string name="volumeShape_rounded">Rounded</string>
+    <string name="volumeShape_square">Square</string>
+    <string name="volumeShape_cut">Cut corners</string>
+    <string name="set_volumeSide">Side</string>
+    <string name="volumeSide_left">Left</string>
+    <string name="volumeSide_right">Right</string>
+    <string name="volume_service_needed">Turn on the accessibility service</string>
+    <string name="volume_service_needed_info">The slider appears only while “Vulcan actions” is on</string>
+    <string name="volume_service_text">To show its own volume slider, Vulcan uses the AccessibilityService API to receive the volume keys and draw the panel over other apps.\n\nIt does not read screen content, record other keys, or collect or share data. Calls and the lock screen with the display off keep the system behaviour.\n\nTap Agree and open settings, then enable Vulcan actions.</string>
 </resources>

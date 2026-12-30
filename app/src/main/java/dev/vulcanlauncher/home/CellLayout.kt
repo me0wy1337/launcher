@@ -205,15 +205,26 @@ class CellLayout(context: Context, val cols: Int, val rows: Int, val page: Int, 
     val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     /**
-     * Launcher3's drop outline: where a drop would land (grid units, null for nowhere), stroked in [outlineColor]. Each
-     * new spot fades in over 500 ms while the last one fades out, so a moving drag leaves a short trail.
+     * Drop outline: where a drop would land (grid units, null for nowhere), stroked in [outlineColor].
+     * One outline only. Fade-in like before when it first appears; when the target cell changes it
+     * slides to the new slot (runs after the dragged icon) instead of fading out and back in.
+     * Fades out only when [landing] becomes null.
      */
     var landing: Rect? = null
         set(v) {
             if (field == v) return
             field = v
-            outlines.lastOrNull()?.let { o -> if (o.r != v) o.fade(0f) }
-            if (v != null) outlines += Outline(Rect(v)).also { it.fade(1f) }
+            if (v == null) {
+                outline?.fade(0f)
+            } else if (outline == null || outline!!.gone) {
+                outline = Outline().also {
+                    it.snap(v)
+                    it.fade(1f)
+                }
+            } else {
+                outline!!.moveTo(v)
+                if (outline!!.alpha < 1f) outline!!.fade(1f)
+            }
         }
 
     var outlineColor = 0
@@ -222,21 +233,68 @@ class CellLayout(context: Context, val cols: Int, val rows: Int, val page: Int, 
             style = Paint.Style.STROKE
             strokeWidth = 8f
         }
-    private val outlines = ArrayList<Outline>()
+    private var outline: Outline? = null
 
-    private inner class Outline(val r: Rect) {
+    /** Single drop-slot ring: alpha fade and grid-rect slide. */
+    private inner class Outline {
         var alpha = 0f
-        private var anim: ValueAnimator? = null
+        var gone = false
+        // Drawn rect in grid units (floats so it can slide between cells).
+        var left = 0f
+        var top = 0f
+        var right = 0f
+        var bottom = 0f
+        private var fadeAnim: ValueAnimator? = null
+        private var moveAnim: ValueAnimator? = null
+
+        fun snap(r: Rect) {
+            moveAnim?.cancel()
+            left = r.left.toFloat()
+            top = r.top.toFloat()
+            right = r.right.toFloat()
+            bottom = r.bottom.toFloat()
+        }
+
+        fun moveTo(r: Rect) {
+            moveAnim?.cancel()
+            val fl = left
+            val ft = top
+            val fr = right
+            val fb = bottom
+            val tl = r.left.toFloat()
+            val tt = r.top.toFloat()
+            val tr = r.right.toFloat()
+            val tb = r.bottom.toFloat()
+            if (fl == tl && ft == tt && fr == tr && fb == tb) return
+            moveAnim =
+                ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = 500
+                    interpolator = DecelerateInterpolator()
+                    addUpdateListener {
+                        val t = it.animatedValue as Float
+                        left = fl + (tl - fl) * t
+                        top = ft + (tt - ft) * t
+                        right = fr + (tr - fr) * t
+                        bottom = fb + (tb - fb) * t
+                        invalidate()
+                    }
+                    start()
+                }
+        }
 
         fun fade(to: Float) {
-            anim?.cancel()
-            anim =
+            fadeAnim?.cancel()
+            gone = false
+            fadeAnim =
                 ValueAnimator.ofFloat(alpha, to).apply {
                     duration = 500
                     interpolator = DecelerateInterpolator()
                     addUpdateListener {
                         alpha = it.animatedValue as Float
-                        if (alpha == 0f && to == 0f) outlines.remove(this@Outline)
+                        if (alpha == 0f && to == 0f) {
+                            gone = true
+                            if (outline === this@Outline) outline = null
+                        }
                         invalidate()
                     }
                     start()
@@ -263,12 +321,21 @@ class CellLayout(context: Context, val cols: Int, val rows: Int, val page: Int, 
         return tmpRect
     }
 
+    /** Float-grid variant of [cellRect] so the drop outline can slide between cells. */
+    private fun cellRectF(l: Float, t: Float, r: Float, b: Float, inset: Float = 0f): RectF {
+        if (transposed) tmpRect.set(t * cellH, l * cellW, b * cellH, r * cellW)
+        else tmpRect.set(l * cellW, t * cellH, r * cellW, b * cellH)
+        tmpRect.inset(inset, inset)
+        return tmpRect
+    }
+
     override fun dispatchDraw(canvas: Canvas) {
         val d = resources.displayMetrics.density
-        for (o in outlines) {
+        val o = outline
+        if (o != null && o.alpha > 0f) {
             outlinePaint.color = outlineColor and 0xFFFFFF or ((o.alpha * 255).toInt() shl 24)
             canvas.drawRoundRect(
-                cellRect(o.r.left, o.r.top, o.r.width(), o.r.height(), 6 * d),
+                cellRectF(o.left, o.top, o.right, o.bottom, 6 * d),
                 16 * d,
                 16 * d,
                 outlinePaint,

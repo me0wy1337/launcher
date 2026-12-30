@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="action_service_description">Permite a Vulcan bloquear la pantalla y abrir las aplicaciones recientes, los ajustes rápidos y el menú de encendido con un gesto. No lee el contenido de la pantalla.</string>
     <string name="set_cols">Columnas</string>
     <string name="set_rows">Filas</string>
     <string name="set_pages">Páginas</string>
@@ -481,7 +480,6 @@
     <string name="lock_needs_9">Para bloquear la pantalla se necesita Android 9</string>
     <string name="no_app_handles">Ninguna aplicación puede hacer esto</string>
     <string name="accessibility_title">Activa el servicio de accesibilidad</string>
-    <string name="accessibility_text">Vulcan usa la API AccessibilityService solo cuando activas un gesto o un acceso directo para bloquear la pantalla o abrir las aplicaciones recientes, las notificaciones, los ajustes rápidos o el menú de encendido.\n\nEl servicio no lee el contenido de la pantalla, no registra tus interacciones y no recopila ni comparte datos personales. Solo realiza la acción que pides. El acceso es opcional; el resto del launcher funciona sin él. Puedes desactivarlo cuando quieras en los ajustes de accesibilidad de Android.\n\nToca Aceptar y abrir ajustes para continuar y, después, activa Acciones de Vulcan.</string>
     <string name="agree_open_settings">Aceptar y abrir ajustes</string>
     <string name="privacy_policy">Política de privacidad</string>
     <string name="backup_saved">Copia de seguridad guardada</string>

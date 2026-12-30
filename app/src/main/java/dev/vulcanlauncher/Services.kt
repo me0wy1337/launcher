@@ -98,24 +98,44 @@ class BadgeService : NotificationListenerService() {
 }
 
 /**
- * Accessibility service (the user turns it on): only used to perform global actions such as screen lock and recents.
+ * Accessibility service (the user turns it on): performs global actions such as screen lock
+ * and recents, and, when the volume slider is on, takes the volume keys to draw it.
  */
 class ActionService : AccessibilityService() {
     companion object {
         var instance: ActionService? = null
     }
 
+    private var volume: dev.vulcanlauncher.volume.VolumeOverlay? = null
+
     override fun onServiceConnected() {
         instance = this
+        syncVolume()
     }
 
+    /** Asks for key events only while the volume slider is on. */
+    fun syncVolume() {
+        val on = dev.vulcanlauncher.model.Looks(this).on("volumeSlider")
+        serviceInfo =
+            serviceInfo?.apply {
+                val flag = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+                flags = if (on) flags or flag else flags and flag.inv()
+            } ?: return
+        volume?.destroy()
+        volume = if (on) dev.vulcanlauncher.volume.VolumeOverlay(this) else null
+    }
+
+    override fun onKeyEvent(event: android.view.KeyEvent) = volume?.onKey(event) ?: false
+
     override fun onUnbind(intent: android.content.Intent?): Boolean {
+        volume?.destroy()
         instance = null
         return super.onUnbind(intent)
     }
 
     // Destroyed without an unbind (the process's service torn down): no stale instance left for performGlobalAction.
     override fun onDestroy() {
+        volume?.destroy()
         if (instance === this) instance = null
         super.onDestroy()
     }
